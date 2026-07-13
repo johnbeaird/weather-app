@@ -1,10 +1,12 @@
-import { RefreshCw } from 'lucide-react'
+import { Download, RefreshCw } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { CurrentWeatherCard } from './components/CurrentWeather'
 import { DailyForecast } from './components/DailyForecast'
 import { HourlyForecast } from './components/HourlyForecast'
+import { InstallPrompt } from './components/InstallPrompt'
 import { SearchBar } from './components/SearchBar'
 import { WeatherDetails } from './components/WeatherDetails'
+import { useInstallPrompt } from './hooks/useInstallPrompt'
 import { useWeather } from './hooks/useWeather'
 import { getTheme } from './utils/weatherCodes'
 
@@ -24,6 +26,7 @@ export default function App() {
     locate,
     refresh,
   } = useWeather()
+  const { canInstall, install, dismiss: dismissInstall } = useInstallPrompt()
 
   const isDay = weather?.current.is_day === 1
   const theme = weather
@@ -79,6 +82,17 @@ export default function App() {
                 °C
               </button>
             </div>
+            {canInstall && (
+              <button
+                type="button"
+                className="icon-btn glass-btn"
+                aria-label="Install Sky as an app"
+                title="Install app"
+                onClick={() => void install()}
+              >
+                <Download size={18} />
+              </button>
+            )}
             <button
               type="button"
               className="icon-btn glass-btn"
@@ -90,6 +104,12 @@ export default function App() {
             </button>
           </div>
         </header>
+
+        <InstallPrompt
+          visible={canInstall}
+          onInstall={() => void install()}
+          onDismiss={dismissInstall}
+        />
 
         <SearchBar
           suggestions={suggestions}
